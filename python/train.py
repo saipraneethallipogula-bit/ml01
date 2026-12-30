@@ -1,4 +1,4 @@
-"""Train configurable classifiers on the preprocessed KOI training data."""
+"""Train configurable classifiers using only the saved training datasets."""
 
 from pathlib import Path
 
@@ -10,15 +10,14 @@ from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 try:
-    from .dataset.data_preprocessing import preprocess_data
-except ImportError:  # Support: python python/train.py
-    from dataset.data_preprocessing import preprocess_data
+    from .dataset.data_preprocessing import load_training_data
+except ImportError:
+    from dataset.data_preprocessing import load_training_data
 
 
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 
-# Add or remove entries here to control which algorithms are trained.
-# Each value is a factory so every run gets a fresh, unfitted estimator.
+# Add or remove entries here to select algorithms.
 ALGORITHMS = {
     "logistic_regression": lambda: LogisticRegression(max_iter=1000, random_state=42),
     "decision_tree": lambda: DecisionTreeClassifier(random_state=42),
@@ -30,18 +29,14 @@ ALGORITHMS = {
 
 
 def train_models(algorithms=None):
-    """Train selected classifiers and save each fitted model as a .joblib file."""
-    X_train, y_train = preprocess_data()
-    y_train = y_train.squeeze()
-
+    """Train selected models from X_train and y_train only."""
+    X_train, y_train = load_training_data()
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    selected = ALGORITHMS if algorithms is None else algorithms
     saved_models = {}
 
-    for name, create_model in selected.items():
+    for name, create_model in (ALGORITHMS if algorithms is None else algorithms).items():
         model = create_model()
         model.fit(X_train, y_train)
-
         model_path = MODEL_DIR / f"{name}.joblib"
         joblib.dump(model, model_path)
         saved_models[name] = model_path
