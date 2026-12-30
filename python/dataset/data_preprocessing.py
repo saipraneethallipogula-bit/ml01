@@ -7,7 +7,10 @@ from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from dataset.fetch_dataset import fetch_dataset
+try:
+    from .fetch_dataset import fetch_dataset
+except ImportError:  # Also support running this file directly.
+    from fetch_dataset import fetch_dataset
 
 
 TARGET = "koi_disposition"
@@ -31,18 +34,13 @@ def preprocess_data(dataset_path: Path | str | None = None) -> tuple[pd.DataFram
         X, y, test_size=0.2, random_state=42, stratify=y
     )
 
-    train = X_train.copy()
-    train = train.dropna(how="all")
+    train = X_train.dropna(axis=1, how="all").dropna(how="all")
     y_train = y_train.loc[train.index].to_frame(name="is_candidate")
 
-    imputer = SimpleImputer(strategy="median")
-    scaler = StandardScaler()
-    train = pd.DataFrame(
-        scaler.fit_transform(imputer.fit_transform(train)),
-        columns=train.columns,
-        index=train.index,
-    )
-    return train, y_train
+    imputed = SimpleImputer(strategy="median").fit_transform(train)
+    scaled = StandardScaler().fit_transform(imputed)
+    X_train = pd.DataFrame(scaled, columns=train.columns, index=train.index)
+    return X_train, y_train
 
 
 if __name__ == "__main__":
