@@ -2,15 +2,15 @@
 
 This repository contains a modular machine-learning pipeline for classifying Kepler Objects of Interest (KOIs) using data from the NASA Exoplanet Archive. The pipeline is available in two equivalent execution formats:
 
-- **Python scripts:** located in `ml01/python/`
-- **Jupyter notebooks:** located in `ml01/jupyter_notebook/`
+- **Python scripts:** located in `python/`
+- **Jupyter notebooks:** located in `jupyter_notebook/`
 
 Both formats use the same pipeline stages and saved dataset/model files. The Python scripts are the source implementation; the notebooks contain corresponding code for interactive execution.
 
 ## 1. Project structure
 
 ```text
-ml01/
+(repository root)/
 ├── python/
 │   ├── main.py
 │   ├── dataset/
@@ -32,7 +32,7 @@ ml01/
 The pipeline creates these data, model and evaluation directories when needed:
 
 ```text
-ml01/python/
+python/
 ├── dataset/
 │   ├── raw_dataset/
 │   │   └── koi_dataset.csv
@@ -128,7 +128,7 @@ python -m pip install notebook ipykernel
 From the repository root, execute:
 
 ```bash
-python ml01/python/main.py
+python python/main.py
 ```
 
 The pipeline runs the following stages in order. After each completed stage, it asks whether to proceed. Enter `y` or `yes` to continue, or `n` or `no` to stop.
@@ -138,7 +138,7 @@ The pipeline runs the following stages in order. After each completed stage, it 
 The script checks for:
 
 ```text
-ml01/python/dataset/raw_dataset/koi_dataset.csv
+python/dataset/raw_dataset/koi_dataset.csv
 ```
 
 - If a non-empty dataset file exists, it reuses the cached file.
@@ -166,12 +166,12 @@ The preprocessing pipeline fitted on the training features is saved as `preproce
 The training stage reads only `X_train.csv` and `y_train.csv`. Models are saved in:
 
 ```text
-ml01/python/models/
+python/models/
 ```
 
 The six configured algorithms are logistic regression, decision tree, random forest, gradient boosting, K-nearest neighbours, and support vector machine. Training creates baseline, class-weighted (where supported), and SMOTE variants. Each base algorithm receives a randomized 3-fold hyperparameter search using training data only.
 
-To add or remove algorithms, edit the `ALGORITHMS` dictionary in `ml01/python/train.py`. Each entry maps a model name to a function that creates a fresh estimator.
+To add or remove algorithms, edit the `ALGORITHMS` dictionary in `python/train.py`. Each entry maps a model name to a function that creates a fresh estimator.
 
 ### Step 4 — Run inference
 
@@ -181,7 +181,7 @@ The inference module does not load `y_test.csv`.
 
 ### Step 5 — Evaluate predictions
 
-The main pipeline joins predictions with `y_test.csv` using original row indices. It reports accuracy, precision, recall, F1, specificity, balanced accuracy, ROC-AUC and PR-AUC. It also saves confusion-matrix CSV files, precision-recall curves, ROC curves, predictions and a consolidated metrics CSV under `ml01/python/evaluation_results/`.
+The main pipeline joins predictions with `y_test.csv` using original row indices. It reports accuracy, precision, recall, F1, specificity, balanced accuracy, ROC-AUC and PR-AUC. It also saves confusion-matrix CSV files, precision-recall curves, ROC curves, predictions and a consolidated metrics CSV under `python/evaluation_results/`.
 
 ## 7. Run individual Python stages
 
@@ -190,25 +190,25 @@ You can run stages separately from the repository root. Run them in this order:
 **1. Fetch the dataset**
 
 ```bash
-python ml01/python/dataset/fetch_dataset.py
+python python/dataset/fetch_dataset.py
 ```
 
 **2. Split and preprocess the dataset**
 
 ```bash
-python ml01/python/dataset/data_preprocessing.py
+python python/dataset/data_preprocessing.py
 ```
 
 **3. Train the configured models**
 
 ```bash
-python ml01/python/train.py
+python python/train.py
 ```
 
 **4. Generate test predictions**
 
 ```bash
-python ml01/python/inference.py
+python python/inference.py
 ```
 
 **5. Evaluate predictions**
@@ -216,7 +216,7 @@ python ml01/python/inference.py
 The evaluation module exposes an evaluation function. The main pipeline performs the required target join and calls it automatically. To run evaluation as part of the complete workflow, use:
 
 ```bash
-python ml01/python/main.py
+python python/main.py
 ```
 
 Do not run training before preprocessing has generated the training CSV files. Do not run inference before training has saved at least one model.
@@ -237,16 +237,16 @@ From the repository root, start Jupyter Notebook:
 python -m notebook
 ```
 
-In the Jupyter file browser, open the `ml01/jupyter_notebook/` directory.
+In the Jupyter file browser, open the `jupyter_notebook/` directory.
 
-The notebook setup cells locate the matching `ml01/python/` source directory and configure Python import paths. Run the notebook cells from top to bottom. Keep the notebook kernel on the same virtual environment in which the project dependencies were installed.
+The notebook setup cells locate the matching `python/` source directory and configure Python import paths. Run the notebook cells from top to bottom. Keep the notebook kernel on the same virtual environment in which the project dependencies were installed.
 
 ### 8.2 Run the complete pipeline in one notebook
 
 Open:
 
 ```text
-ml01/jupyter_notebook/main.ipynb
+jupyter_notebook/main.ipynb
 ```
 
 Then:
@@ -268,7 +268,7 @@ The individual notebooks correspond to the Python modules:
 | 2 | `data_preprocessing.ipynb` | Split data, preprocess training features, and save the four datasets |
 | 3 | `train.ipynb` | Train and save the configured models |
 | 4 | `inference.ipynb` | Transform test features and generate predictions |
-| 5 | `evaluation.ipynb` | Calculate classification metrics and save plots and save plots |
+| 5 | `evaluation.ipynb` | Calculate classification metrics and save plots |
 
 For a complete separate-notebook run, open each notebook in the order above and execute its cells from top to bottom. Complete one notebook before opening the next. The first notebook downloads the dataset if it is not already cached; later runs reuse the cached file.
 
@@ -321,11 +321,11 @@ The CSV files preserve their original row indices. These indices are used to mat
 
 ## 10. Generated files and reruns
 
-Generated files are stored under `ml01/python/`, even when the pipeline is started from a notebook:
+Generated files are stored under `python/`, even when the pipeline is started from a notebook:
 
-- Raw dataset: `ml01/python/dataset/raw_dataset/`
-- Split datasets and fitted preprocessor: `ml01/python/dataset/processed_dataset/`
-- Trained models: `ml01/python/models/`
+- Raw dataset: `python/dataset/raw_dataset/`
+- Split datasets and fitted preprocessor: `python/dataset/processed_dataset/`
+- Trained models: `python/models/`
 
 To rerun the pipeline, execute the main Python script or main notebook again. The cached raw dataset is reused. Preprocessing regenerates the split datasets and preprocessor, and training overwrites model files with newly trained models using the current configuration.
 
@@ -339,11 +339,11 @@ Activate the project virtual environment and install the dependencies from Secti
 
 **Jupyter cannot find the Python source directory**
 
-Start Jupyter from the repository root, then open the notebooks under `ml01/jupyter_notebook/`. Run the notebook setup cell before the implementation cell.
+Start Jupyter from the repository root, then open the notebooks under `jupyter_notebook/`. Run the notebook setup cell before the implementation cell.
 
 **Inference reports that no saved models were found**
 
-Run preprocessing and training first. Confirm that model files exist under `ml01/python/models/`.
+Run preprocessing and training first. Confirm that model files exist under `python/models/`.
 
 **The NASA dataset download fails**
 
@@ -362,7 +362,7 @@ For a standard end-to-end run, use either one of these approaches:
 **Python:**
 
 ```bash
-python ml01/python/main.py
+python python/main.py
 ```
 
 **Jupyter:**
@@ -371,6 +371,6 @@ python ml01/python/main.py
 python -m notebook
 ```
 
-Then open and run `ml01/jupyter_notebook/main.ipynb`.
+Then open and run `jupyter_notebook/main.ipynb`.
 
 Do not run both workflows simultaneously because they share the same generated datasets, preprocessor, and model output directories.
