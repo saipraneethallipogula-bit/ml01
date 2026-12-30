@@ -7,7 +7,7 @@ from sklearn.base import clone
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import RandomizedSearchCV, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
@@ -21,6 +21,17 @@ MODEL_DIR = Path(__file__).resolve().parent / "models"
 VALIDATION_SIZE = 0.2
 RANDOM_STATE = 42
 THRESHOLD_GRID = np.linspace(0.05, 0.95, 91)
+SEARCH_ITERATIONS = 6
+PARAMETER_SEARCH = {
+    "logistic_regression": {"C": [0.01, 0.1, 1.0, 10.0]},
+    "decision_tree": {"max_depth": [None, 5, 10, 20], "min_samples_split": [2, 5, 10]},
+    "random_forest": {"n_estimators": [200, 300, 400], "max_depth": [None, 10, 20],
+                      "min_samples_leaf": [1, 2, 4]},
+    "gradient_boosting": {"n_estimators": [100, 150, 200], "learning_rate": [0.03, 0.05, 0.1],
+                          "max_depth": [2, 3]},
+    "knn": {"n_neighbors": [3, 5, 7, 9], "weights": ["uniform", "distance"]},
+    "svm": {"C": [0.1, 1.0, 10.0], "gamma": ["scale", "auto"]},
+}
 
 # Add/remove base algorithms here. Every variant uses a fresh estimator.
 ALGORITHMS = {
@@ -62,15 +73,29 @@ def train_models(algorithms=None, include_smote=True):
     results = []
 
     for name, factory in factories.items():
-        variants = [("baseline", factory(), "none")]
+        # Search only inside the training partition; the held-out test set is never used.
+        search = RandomizedSearchCV(
+            factory(), PARAMETER_SEARCH.get(name, {}),
+            n_iter=SEARCH_ITERATIONS, scoring="f1", cv=3,
+            random_state=RANDOM_STATE, n_jobs=-1, refit=True,
+        )
+        search.fit(X_fit, y_fit)
+        best_params = search.best_params_
+        print(f"{name}: best CV F1={search.best_score_:.4f}; parameters={best_params}")
+        baseline = factory()
+        baseline.set_params(**best_params)
+        variants = [("baseline", baseline, "none")]
         weighted = factory()
+        weighted.set_params(**best_params)
         if name in {"logistic_regression", "decision_tree", "random_forest", "svm"}:
             weighted.set_params(class_weight="balanced")
             variants.append(("balanced", weighted, "class_weight"))
         elif name == "gradient_boosting":
             variants.append(("balanced", clone(weighted), "sample_weight"))
         if include_smote:
-            variants.append(("smote", factory(), "smote"))
+            smote_estimator = factory()
+            smote_estimator.set_params(**best_params)
+            variants.append(("smote", smote_estimator, "smote"))
 
         for variant, estimator, strategy in variants:
             X_fit_variant, y_fit_variant = X_fit, y_fit
@@ -115,7 +140,8 @@ def train_models(algorithms=None, include_smote=True):
                 "model": model_name, "base_algorithm": name, "strategy": strategy,
                 "threshold": float(threshold), "validation_f1": float(val_f1),
                 "validation_size": VALIDATION_SIZE, "random_state": RANDOM_STATE,
-                "positive_class": 1,
+                "positive_class": 1, "best_params": best_params,
+                "best_cv_f1": float(search.best_score_),
             }
             metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
             results.append(metadata)
