@@ -1,13 +1,7 @@
-"""Fetch the NASA KOI table, split it and preprocess the training features.
+"""Preprocess the shared NASA KOI DataFrame and save model-ready artifacts.
 
-Input : NASA Exoplanet Archive TAP API (no local raw dataset)
-Output: feature_train.csv, target_train.csv, feature_test.csv, target_test.csv
-        and preprocessor.joblib (the steps fitted on the training data)
-
-feature_test.csv is saved unprocessed. Before predicting, apply the saved steps:
-    joblib.load("Dataset/preprocessor.joblib").transform(feature_test)
-
-Usage : python data_preprocessing.py [--output DIR]
+When invoked by main.py, raw_data is supplied from its single NASA API request.
+Running this file independently still fetches the dataset itself.
 """
 import argparse
 from pathlib import Path
@@ -23,7 +17,7 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from eda import CLASSES, TARGET, load_data, screen_columns
 
 HERE = Path(__file__).resolve().parent
-MIN_SKEW = 1  # log-transform positive columns more skewed than this
+MIN_SKEW = 1
 
 
 def build_preprocessor(x):
@@ -43,20 +37,19 @@ def build_preprocessor(x):
     return preprocessor.set_output(transform="pandas")
 
 
-def preprocess(output_dir):
+def preprocess(output_dir, raw_data=None):
+    """Preprocess supplied raw data, fetching from NASA only if none was supplied."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    _, data = load_data()
+    _, data = load_data(raw_data)
     target = data[TARGET].map(CLASSES)
     train, test, target_train, target_test = train_test_split(
         data, target, test_size=0.2, random_state=42, stratify=target
     )
 
-    # Columns are chosen from the training rows only
     _, features = screen_columns(train, target_train)
     feature_test = test[features]
-
     preprocessor = build_preprocessor(train[features])
     feature_train = preprocessor.fit_transform(train[features])
 
