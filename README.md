@@ -43,7 +43,15 @@ ml01/python/
 │       ├── y_test.csv
 │       └── preprocessor.joblib
 └── models/
-    ├── <model_name>.joblib\n    ├── <model_name>.json\n    └── training_summary.json\n\nevaluation_results/\n├── predictions.csv\n├── metrics.csv\n├── confusion_matrices/\n└── curves/
+    ├── <model_name>.joblib
+    ├── <model_name>.json
+    └── training_summary.json
+
+evaluation_results/
+├── predictions.csv
+├── metrics.csv
+├── confusion_matrices/
+└── curves/
 ```
 
 The raw dataset is downloaded once and cached. Subsequent runs reuse the non-empty cached CSV instead of repeatedly requesting the NASA API.
@@ -260,7 +268,7 @@ The individual notebooks correspond to the Python modules:
 | 2 | `data_preprocessing.ipynb` | Split data, preprocess training features, and save the four datasets |
 | 3 | `train.ipynb` | Train and save the configured models |
 | 4 | `inference.ipynb` | Transform test features and generate predictions |
-| 5 | `evaluation.ipynb` | Calculate classification metrics and save plots |
+| 5 | `evaluation.ipynb` | Calculate classification metrics and save plots and save plots |
 
 For a complete separate-notebook run, open each notebook in the order above and execute its cells from top to bottom. Complete one notebook before opening the next. The first notebook downloads the dataset if it is not already cached; later runs reuse the cached file.
 
@@ -296,7 +304,9 @@ from inference import predict_test_data
 
 ## 9. Important data-handling rules
 
-The binary target is positive for `CANDIDATE` or `CONFIRMED`, and negative for `FALSE POSITIVE`. Preprocessing prints class counts and percentages for raw, included, training and testing populations. Confirmed planets are treated as positive outcomes rather than grouped with false positives.\n\nThe pipeline intentionally keeps training and testing data access separate:
+The binary target is positive for `CANDIDATE` or `CONFIRMED`, and negative for `FALSE POSITIVE`. Preprocessing prints class counts and percentages for raw, included, training and testing populations. Confirmed planets are treated as positive outcomes rather than grouped with false positives.
+
+The pipeline intentionally keeps training and testing data access separate:
 
 | Stage | Training features | Training target | Testing features | Testing target |
 |---|---:|---:|---:|---:|
