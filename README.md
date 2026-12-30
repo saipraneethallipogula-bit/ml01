@@ -29,7 +29,7 @@ ml01/
     └── evaluation.ipynb
 ```
 
-The pipeline creates these data/model directories when needed:
+The pipeline creates these data, model and evaluation directories when needed:
 
 ```text
 ml01/python/
@@ -43,7 +43,7 @@ ml01/python/
 │       ├── y_test.csv
 │       └── preprocessor.joblib
 └── models/
-    └── <model_name>.joblib
+    ├── <model_name>.joblib\n    ├── <model_name>.json\n    └── training_summary.json\n\nevaluation_results/\n├── predictions.csv\n├── metrics.csv\n├── confusion_matrices/\n└── curves/
 ```
 
 The raw dataset is downloaded once and cached. Subsequent runs reuse the non-empty cached CSV instead of repeatedly requesting the NASA API.
@@ -173,7 +173,7 @@ The inference module does not load `y_test.csv`.
 
 ### Step 5 — Evaluate predictions
 
-The main pipeline joins the inference predictions with `y_test.csv` using the original row indices. It then calculates accuracy, precision, recall, and F1 score for each model.
+The main pipeline joins predictions with `y_test.csv` using original row indices. It reports accuracy, precision, recall, F1, specificity, balanced accuracy, ROC-AUC and PR-AUC. It also saves confusion-matrix CSV files, precision-recall curves, ROC curves, predictions and a consolidated metrics CSV under `ml01/python/evaluation_results/`.
 
 ## 7. Run individual Python stages
 
@@ -248,7 +248,7 @@ Then:
 3. The pipeline fetches or reuses the dataset, preprocesses it, trains the models, runs inference, and evaluates the results.
 4. Respond to the confirmation prompts in the notebook output when asked whether to continue to the next stage.
 
-This notebook follows the same stage order and confirmation flow as `ml01/python/main.py`.
+This notebook runs the same five stages in order. The interactive y/n confirmation prompts are available in the Python script; the notebook executes the stages sequentially.
 
 ### 8.3 Run each notebook separately
 
@@ -260,7 +260,7 @@ The individual notebooks correspond to the Python modules:
 | 2 | `data_preprocessing.ipynb` | Split data, preprocess training features, and save the four datasets |
 | 3 | `train.ipynb` | Train and save the configured models |
 | 4 | `inference.ipynb` | Transform test features and generate predictions |
-| 5 | `evaluation.ipynb` | Calculate classification metrics |
+| 5 | `evaluation.ipynb` | Calculate classification metrics and save plots |
 
 For a complete separate-notebook run, open each notebook in the order above and execute its cells from top to bottom. Complete one notebook before opening the next. The first notebook downloads the dataset if it is not already cached; later runs reuse the cached file.
 
