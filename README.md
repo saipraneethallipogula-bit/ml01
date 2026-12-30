@@ -106,7 +106,7 @@ With the virtual environment activated, run:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install pandas scikit-learn joblib
+python -m pip install -r requirements.txt
 ```
 
 For Jupyter Notebook execution, also install:
@@ -161,7 +161,7 @@ The training stage reads only `X_train.csv` and `y_train.csv`. Models are saved 
 ml01/python/models/
 ```
 
-The currently configured algorithms are logistic regression, decision tree, random forest, gradient boosting, K-nearest neighbours, and support vector machine.
+The six configured algorithms are logistic regression, decision tree, random forest, gradient boosting, K-nearest neighbours, and support vector machine. Training creates baseline, class-weighted (where supported), and SMOTE variants. Each base algorithm receives a randomized 3-fold hyperparameter search using training data only.
 
 To add or remove algorithms, edit the `ALGORITHMS` dictionary in `ml01/python/train.py`. Each entry maps a model name to a function that creates a fresh estimator.
 
@@ -296,7 +296,7 @@ from inference import predict_test_data
 
 ## 9. Important data-handling rules
 
-The pipeline intentionally keeps training and testing data access separate:
+The binary target is positive for `CANDIDATE` or `CONFIRMED`, and negative for `FALSE POSITIVE`. Preprocessing prints class counts and percentages for raw, included, training and testing populations. Confirmed planets are treated as positive outcomes rather than grouped with false positives.\n\nThe pipeline intentionally keeps training and testing data access separate:
 
 | Stage | Training features | Training target | Testing features | Testing target |
 |---|---:|---:|---:|---:|
