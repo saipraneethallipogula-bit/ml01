@@ -15,7 +15,6 @@ from nasa_data import fetch_koi_data
 
 HERE = Path(__file__).resolve().parent
 RANDOM_STATE = 42
-TEST_FRACTION = 0.2
 MIN_SKEW = 1
 
 
