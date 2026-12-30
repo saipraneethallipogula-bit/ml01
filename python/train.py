@@ -74,14 +74,22 @@ def train_models(algorithms=None, include_smote=True):
 
     for name, factory in factories.items():
         # Search only inside the training partition; the held-out test set is never used.
-        search = RandomizedSearchCV(
-            factory(), PARAMETER_SEARCH.get(name, {}),
-            n_iter=SEARCH_ITERATIONS, scoring="f1", cv=3,
-            random_state=RANDOM_STATE, n_jobs=-1, refit=True,
-        )
-        search.fit(X_fit, y_fit)
-        best_params = search.best_params_
-        print(f"{name}: best CV F1={search.best_score_:.4f}; parameters={best_params}")
+        search_space = PARAMETER_SEARCH.get(name, {})
+        if search_space:
+            search = RandomizedSearchCV(
+                factory(), search_space, n_iter=SEARCH_ITERATIONS,
+                scoring="f1", cv=3, random_state=RANDOM_STATE,
+                n_jobs=-1, refit=True,
+            )
+            search.fit(X_fit, y_fit)
+            best_params = search.best_params_
+            best_cv_f1 = float(search.best_score_)
+            print(f"{name}: best CV F1={best_cv_f1:.4f}; parameters={best_params}")
+        else:
+            # Custom algorithms without a declared search space remain supported.
+            best_params = {}
+            best_cv_f1 = None
+            print(f"{name}: no hyperparameter search space configured; using defaults.")
         baseline = factory()
         baseline.set_params(**best_params)
         variants = [("baseline", baseline, "none")]
@@ -141,7 +149,7 @@ def train_models(algorithms=None, include_smote=True):
                 "threshold": float(threshold), "validation_f1": float(val_f1),
                 "validation_size": VALIDATION_SIZE, "random_state": RANDOM_STATE,
                 "positive_class": 1, "best_params": best_params,
-                "best_cv_f1": float(search.best_score_),
+                "best_cv_f1": best_cv_f1,
             }
             metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
             results.append(metadata)
