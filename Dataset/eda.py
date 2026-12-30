@@ -75,8 +75,8 @@ def screen_columns(data, y):
 
 
 def section(title, *blocks):
-    print(f"\\n{'=' * 70}\\n{title.upper()}\\n{'=' * 70}")
-    print("\\n\\n".join(blocks))
+    print(f"\n{'=' * 70}\n{title.upper()}\n{'=' * 70}")
+    print("\n\n".join(blocks))
 
 
 def strength(r):
@@ -89,22 +89,22 @@ def print_report(raw, data, verdict, features):
     x = data[features]
     types = raw.dtypes.astype(str).value_counts().to_string()
     section("1. Dataset overview",
-            "Kepler Objects of Interest: one row per transit-like signal.\\n"
-            f"Rows: {raw.shape[0]} | Columns: {raw.shape[1]}\\n"
+            "Kepler Objects of Interest: one row per transit-like signal.\n"
+            f"Rows: {raw.shape[0]} | Columns: {raw.shape[1]}\n"
             f"Rows analysed (CANDIDATE or FALSE POSITIVE): {len(data)}",
-            f"Column types:\\n{types}")
+            f"Column types:\n{types}")
 
     missing = pd.DataFrame({"all %": data.isna().mean()})
     for name in CLASSES:
         missing[f"{name} %"] = data[data[TARGET] == name].isna().mean()
     missing = (missing[missing["all %"] > 0] * 100).round(1).sort_values("all %", ascending=False)
     constant = [c for c in data.columns if c != TARGET and data[c].nunique() == 1]
-    quality = [f"Duplicate rows: {raw.duplicated().sum()}\\n"
-               f"Rows removed (no usable target): {len(raw) - len(data)}\\n"
+    quality = [f"Duplicate rows: {raw.duplicated().sum()}\n"
+               f"Rows removed (no usable target): {len(raw) - len(data)}\n"
                f"Constant columns: {', '.join(constant) or 'none'}"]
     if "kepid" in data:
-        quality[0] += f"\\nStars with more than one KOI: {(data['kepid'].value_counts() > 1).sum()}"
-    quality.append(f"Missing values:\\n{missing.to_string()}" if len(missing) else "Missing values: none")
+        quality[0] += f"\nStars with more than one KOI: {(data['kepid'].value_counts() > 1).sum()}"
+    quality.append(f"Missing values:\n{missing.to_string()}" if len(missing) else "Missing values: none")
     section("2. Data quality", *quality)
 
     balance = data[TARGET].value_counts().to_frame("rows")
@@ -138,13 +138,13 @@ def print_report(raw, data, verdict, features):
 
     redundant = verdict[verdict["reason"].str.startswith("redundant")]
     section("7. Correlation between features",
-            "\\n".join(f"{col}: {reason}" for col, reason in redundant["reason"].items())
+            "\n".join(f"{col}: {reason}" for col, reason in redundant["reason"].items())
             or f"No pair has |Spearman r| above {MAX_CORR}.")
 
     kept = verdict.index[verdict["decision"] == "keep"]
     dropped = verdict[verdict["decision"] == "drop"]
     section("8. Feature selection", f"Keep ({len(kept)}): {', '.join(kept)}",
-            f"Drop ({len(dropped)}):\\n{dropped[['reason']].to_string()}")
+            f"Drop ({len(dropped)}):\n{dropped[['reason']].to_string()}")
 
     top = compare.head(3)
     findings = [f"- {len(data)} usable rows; the classes are {level}.",
@@ -154,17 +154,17 @@ def print_report(raw, data, verdict, features):
                 f"- {len(skewed)} features are highly skewed.",
                 f"- {int((x.isna().mean() > 0).sum())} kept feature(s) have missing values.",
                 f"- Most outliers: {outliers.index[0]} ({outliers.iloc[0]}%)."]
-    section("9. Key findings", "\\n".join(findings))
+    section("9. Key findings", "\n".join(findings))
     section("10. Preprocessing recommendations",
-            "- Split first (stratified), then fit all preprocessing on the training set.\\n"
-            "- Fill missing values with the training median.\\n"
-            "- Log-transform skewed positive features and scale them for distance-based\\n"
-            "  and linear models. Apply the same fitted steps to the test set.\\n"
+            "- Split first (stratified), then fit all preprocessing on the training set.\n"
+            "- Fill missing values with the training median.\n"
+            "- Log-transform skewed positive features and scale them for distance-based\n"
+            "  and linear models. Apply the same fitted steps to the test set.\n"
             "- Compare models on precision, recall, F1 and ROC-AUC against a dummy classifier.")
     section("11. Limitations",
-            "- The target is the Robovetter's disposition, so models learn to reproduce\\n"
-            "  that vetting decision. They do not independently confirm planets.\\n"
-            "- KOIs around the same star are not fully independent.\\n"
+            "- The target is the Robovetter's disposition, so models learn to reproduce\n"
+            "  that vetting decision. They do not independently confirm planets.\n"
+            "- KOIs around the same star are not fully independent.\n"
             "- Correlations show association, not cause.")
 
 
