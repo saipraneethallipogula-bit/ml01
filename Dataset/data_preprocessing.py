@@ -1,13 +1,13 @@
-"""Split the raw KOI table and preprocess the training features.
+"""Fetch the NASA KOI table, split it and preprocess the training features.
 
-Input : the raw CSV (or a folder holding exactly one CSV)
+Input : NASA Exoplanet Archive TAP API (no local raw dataset)
 Output: feature_train.csv, target_train.csv, feature_test.csv, target_test.csv
         and preprocessor.joblib (the steps fitted on the training data)
 
 feature_test.csv is saved unprocessed. Before predicting, apply the saved steps:
     joblib.load("Dataset/preprocessor.joblib").transform(feature_test)
 
-Usage : python data_preprocessing.py [--input PATH] [--output DIR]
+Usage : python data_preprocessing.py [--output DIR]
 """
 import argparse
 from pathlib import Path
@@ -43,11 +43,11 @@ def build_preprocessor(x):
     return preprocessor.set_output(transform="pandas")
 
 
-def preprocess(input_path, output_dir):
+def preprocess(output_dir):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    _, data = load_data(input_path)
+    _, data = load_data()
     target = data[TARGET].map(CLASSES)
     train, test, target_train, target_test = train_test_split(
         data, target, test_size=0.2, random_state=42, stratify=target
@@ -74,8 +74,7 @@ def preprocess(input_path, output_dir):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Split and preprocess the KOI table")
-    parser.add_argument("--input", default=HERE / "raw_dataset", help="CSV file or folder")
-    parser.add_argument("--output", default=HERE, help="output folder")
+    parser = argparse.ArgumentParser(description="Fetch and preprocess the NASA KOI table")
+    parser.add_argument("--output", default=HERE, help="output folder for processed data")
     args = parser.parse_args()
-    preprocess(args.input, args.output)
+    preprocess(args.output)
