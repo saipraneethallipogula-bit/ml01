@@ -1,0 +1,11 @@
+# Core data handling
+numpy>=1.26
+pandas>=2.1
+
+# Machine learning and model persistence
+scikit-learn>=1.3
+joblib>=1.3
+
+# Jupyter notebook execution
+notebook>=7.0
+ipykernel>=6.25
