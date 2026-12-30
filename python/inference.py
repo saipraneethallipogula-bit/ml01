@@ -45,7 +45,7 @@ def get_test_data():
 
 def predict_test_data():
     """Return predictions from every saved model in one DataFrame."""
-    model_paths = sorted(MODEL_DIR.glob("*.joblib"))
+    model_paths = sorted(path for path in MODEL_DIR.glob("*.joblib") if path.stem != "preprocessor")
     if not model_paths:
         raise FileNotFoundError("No saved models found. Run python/train.py first.")
 
