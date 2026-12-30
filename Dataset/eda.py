@@ -1,14 +1,16 @@
-"""Exploratory data analysis for the Kepler KOI DR25 table.
+"""Exploratory data analysis for the NASA Kepler KOI DR25 table.
 
-Input : the raw CSV (or a folder holding exactly one CSV)
+The dataset is fetched directly from the NASA Exoplanet Archive TAP API.
 Output: a text EDA report printed in the terminal
 
-Usage : python eda.py [--input PATH]
+Usage : python eda.py
 """
 import argparse
 from pathlib import Path
 
 import pandas as pd
+
+from nasa_data import fetch_koi_data
 
 HERE = Path(__file__).resolve().parent
 TARGET = "koi_pdisposition"
@@ -33,18 +35,14 @@ BOOKKEEPING = {
 }
 
 
-def load_data(path):
-    """Read the CSV and keep only rows with a usable target."""
-    path = Path(path)
-    if path.is_dir():
-        files = sorted(path.glob("*.csv"))
-        if len(files) != 1:
-            raise SystemExit(f"Expected one CSV in {path}, found {len(files)}. Use --input.")
-        path = files[0]
-    raw = pd.read_csv(path, comment="#")  # archive downloads start with # lines
-    if TARGET not in raw.columns:
-        raise SystemExit(f"Column '{TARGET}' not found in {path}")
+def load_data():
+    """Fetch the NASA dataset and keep rows with a usable target."""
+    raw = fetch_koi_data()
     data = raw[raw[TARGET].isin(CLASSES)].reset_index(drop=True)
+    if data.empty:
+        raise RuntimeError(
+            f"NASA dataset contains no rows with a usable '{TARGET}' label."
+        )
     return raw, data
 
 
@@ -191,8 +189,8 @@ def print_report(raw, data, verdict, features):
             "- Correlations show association, not cause.")
 
 
-def run_eda(input_path):
-    raw, data = load_data(input_path)
+def run_eda():
+    raw, data = load_data()
     verdict, features = screen_columns(data, data[TARGET].map(CLASSES))
     if not features:
         raise SystemExit("No usable numeric features found.")
@@ -201,7 +199,4 @@ def run_eda(input_path):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="EDA for the Kepler KOI table")
-    parser.add_argument("--input", default=HERE / "raw_dataset", help="CSV file or folder")
-    args = parser.parse_args()
-    run_eda(args.input)
+    run_eda()
