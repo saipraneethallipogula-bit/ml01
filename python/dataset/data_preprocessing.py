@@ -16,7 +16,7 @@ except ImportError:  # Also support running this file directly.
 TARGET = "koi_disposition"
 FEATURES = [
     "koi_period", "koi_time0bk", "koi_impact", "koi_duration",
-    "koi_depth", "koi_model_snr", "koi_steff", "koi_slogg",
+    "koi_depth", "koi_steff", "koi_slogg",
     "koi_smet", "koi_srad", "koi_smass", "koi_kepmag",
 ]
 
