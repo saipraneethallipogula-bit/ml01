@@ -11,6 +11,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from data_utils import CLASSES, TARGET, load_data, screen_columns
+from nasa_data import fetch_koi_data
 
 HERE = Path(__file__).resolve().parent
 RANDOM_STATE = 42
@@ -53,7 +54,8 @@ def preprocess(output_dir, raw_data=None):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    _, data = load_data(raw_data)
+    raw_data = fetch_koi_data() if raw_data is None else raw_data
+    data = load_data(raw_data)
     target = data[TARGET].map(CLASSES)
     train, test, target_train, target_test = split_by_host(data, target)
 
