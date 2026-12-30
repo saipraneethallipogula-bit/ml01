@@ -5,14 +5,10 @@ Output: a text EDA report printed in the terminal
 
 Usage : python eda.py
 """
-import argparse
-from pathlib import Path
-
 import pandas as pd
 
 from nasa_data import fetch_koi_data
 
-HERE = Path(__file__).resolve().parent
 TARGET = "koi_pdisposition"
 CLASSES = {"FALSE POSITIVE": 0, "CANDIDATE": 1}
 MAX_MISSING = 0.5      # drop columns with more than this share of missing values
