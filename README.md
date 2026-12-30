@@ -78,7 +78,7 @@ git clone https://github.com/saipraneethallipogula-bit/ml01.git
 cd ml01
 ```
 
-The commands below assume that the terminal is in the repository root (the directory containing this README and the `ml01/` folder).
+The commands below assume that the terminal is in the repository root (the directory containing this README, `python/`, and `jupyter_notebook/`).
 
 ## 4. Create and activate a virtual environment
 
