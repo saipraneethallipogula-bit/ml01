@@ -55,6 +55,9 @@ def train_models(algorithms=None, include_smote=True):
         X, y, test_size=VALIDATION_SIZE, random_state=RANDOM_STATE, stratify=y
     )
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove stale estimators/metadata so inference evaluates only this training run.
+    for stale in list(MODEL_DIR.glob("*.joblib")) + list(MODEL_DIR.glob("*.json")):
+        stale.unlink()
     factories = ALGORITHMS if algorithms is None else algorithms
     results = []
 
